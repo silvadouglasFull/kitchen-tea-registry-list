@@ -1,13 +1,14 @@
 import { z } from "zod";
 
 /**
- * Input schema for updating a Registry.
- * Only include fields that are explicitly allowed to be modified.
- * Excludes persistence-managed fields: id, createdAt, updatedAt, deletedAt.
+ * Input schema for updating a Gift Registry (SPEC-011).
+ * All fields are optional — only supplied fields are updated.
+ * Excludes persistence-managed fields: id, slug, createdAt, updatedAt, deletedAt.
  */
 export const updateRegistrySchema = z.object({
-  // TODO: define updatable fields (usually optional variants of creation fields)
-  // example: name: z.string().trim().min(1).max(255).optional(),
+  title: z.string().trim().min(3).max(120).optional(),
+  description: z.string().trim().max(1000).optional(),
+  expirationAt: z.string().datetime().optional(),
 });
 
 export type UpdateRegistryInput = z.infer<typeof updateRegistrySchema>;

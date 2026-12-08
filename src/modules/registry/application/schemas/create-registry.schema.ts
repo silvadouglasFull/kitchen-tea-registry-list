@@ -1,12 +1,14 @@
 import { z } from "zod";
 
 /**
- * Input schema for creating a Registry.
- * Excludes persistence-managed fields: id, createdAt, updatedAt, deletedAt.
+ * Input schema for creating a Gift Registry (SPEC-011).
+ * Excludes persistence-managed fields: id, slug, createdAt, updatedAt, deletedAt.
+ * slug is auto-generated from title in the service layer.
  */
 export const createRegistrySchema = z.object({
-  title: z.string().trim().min(1).max(255),
-  description: z.string().trim().optional(),
+  title: z.string().trim().min(3).max(120),
+  description: z.string().trim().max(1000).optional(),
+  expirationAt: z.string().datetime().optional(),
 });
 
 export type CreateRegistryInput = z.infer<typeof createRegistrySchema>;
