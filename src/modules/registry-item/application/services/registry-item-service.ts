@@ -148,6 +148,18 @@ export const registryItemService = {
   },
 
   /**
+   * Lists all active items for a registry with the full internal shape
+   * (including id). Used in the organizer dashboard for item mutations.
+   */
+  async listInternalByRegistryId(
+    registryId: string,
+    userId: string,
+  ): Promise<RegistryItemInternal[]> {
+    await assertRegistryOwnership(registryId, userId);
+    return registryItemRepository.listInternalByRegistryId(registryId);
+  },
+
+  /**
    * Lists active items for a public guest view — no ownership check needed
    * since the registry is already verified as public in the registry service.
    */
