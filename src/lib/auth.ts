@@ -78,7 +78,8 @@ export const authOptions: NextAuthOptions = {
           avatarUrl: googleProfile.picture ?? null,
         });
         return true;
-      } catch {
+      } catch (err) {
+        console.error("[next-auth][signIn] resolveOrCreateGoogleUser failed:", err);
         return false;
       }
     },

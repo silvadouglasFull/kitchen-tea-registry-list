@@ -8,7 +8,7 @@ import { z } from "zod";
 export const createRegistrySchema = z.object({
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().max(1000).optional(),
-  expirationAt: z.string().datetime().optional(),
+  expirationAt: z.string().datetime({ local: true }).optional(),
 });
 
 export type CreateRegistryInput = z.infer<typeof createRegistrySchema>;

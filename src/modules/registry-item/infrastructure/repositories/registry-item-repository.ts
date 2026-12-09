@@ -121,6 +121,20 @@ export const registryItemRepository = {
   },
 
   /**
+   * Lists all active items for a registry using the full internal shape.
+   * Used by the organizer dashboard where item id is needed for mutations.
+   */
+  async listInternalByRegistryId(registryId: string): Promise<RegistryItemInternal[]> {
+    const rows = await db
+      .select()
+      .from(registryItems)
+      .where(and(eq(registryItems.registryId, registryId), isNull(registryItems.deletedAt)))
+      .orderBy(registryItems.createdAt);
+
+    return rows.map(mapToInternal);
+  },
+
+  /**
    * Finds the internal shape of an item by id (for ownership checks and storage ops).
    */
   async findById(id: string): Promise<RegistryItemInternal | null> {
