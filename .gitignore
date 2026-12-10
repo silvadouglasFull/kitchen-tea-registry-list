@@ -47,3 +47,4 @@ next-env.d.ts
 # scripts contain local utilities — keep out of VCS
 scripts/*
 .neon
+.env*
