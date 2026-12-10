@@ -10,6 +10,7 @@ import {
 import { PageProps } from './page-props.types';
 import { renderPlayfairWithItalicAmpersand } from "./render-playfair-with-italic-ampersand";
 
+import { RegistryBackground } from "@/app/registry-background";
 import { inter, playfairDisplay } from './constants';
 import { getTheFirstLetterOfTheOrganizersName } from "./utils";
 export const dynamic = "force-dynamic";
@@ -30,31 +31,7 @@ export default async function PublicRegistryPage({ params }: PageProps) {
   const organizerInitial = getTheFirstLetterOfTheOrganizersName(registry.organizerName)
 
   return (
-    <div
-      className={`${inter.className} relative min-h-screen overflow-hidden bg-gradient-to-b from-[#6b1826] via-[#480613] to-[#39050f] text-white`}
-    >
-      {/* Decorative concentric rings */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -right-20 -top-20 h-64 w-64 rounded-full border border-[#ff96aa]/15"
-      >
-        <div className="m-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-full border border-[#ff96aa]/15" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -right-24 top-1/2 h-60 w-60 -translate-y-1/4 rounded-full border border-[#ff96aa]/15"
-      >
-        <div className="m-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-full border border-[#ff96aa]/15" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -bottom-20 -left-20 h-56 w-56 rounded-full border border-[#ff96aa]/15"
-      >
-        <div className="m-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-full border border-[#ff96aa]/15" />
-      </div>
-
+    <RegistryBackground>
       <main className="relative z-10 mx-auto w-full max-w-xl px-4 py-12">
         {/* Registry header */}
         <header className="mb-8 flex flex-col items-center gap-2 text-center">
@@ -162,6 +139,7 @@ export default async function PublicRegistryPage({ params }: PageProps) {
           </Link>
         </footer>
       </main>
-    </div>
+    </RegistryBackground>
+
   );
 }
