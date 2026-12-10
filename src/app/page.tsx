@@ -1,6 +1,12 @@
-import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getAuthenticatedUser } from "@/lib/session";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { LandingFeatures } from "../components/landing-features";
+import { LandingHero } from "../components/landing-hero";
+import { LandingSteps } from "../components/landing-steps";
+import { inter, playfairDisplay } from "./r/[slug]/constants";
+import { renderPlayfairWithItalicAmpersand } from "./r/[slug]/render-playfair-with-italic-ampersand";
+import { RegistryBackground } from "./registry-background";
 
 export const dynamic = "force-dynamic";
 
@@ -9,20 +15,33 @@ export default async function HomePage() {
   if (user) redirect("/dashboard");
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-20 text-center">
-      <div className="flex flex-col items-center gap-3">
-        <h1 className="text-4xl font-bold tracking-tight">Kitchen Tea Registry</h1>
-        <p className="max-w-md text-lg text-muted-foreground">
-          Create a beautiful gift registry for your kitchen tea and share it with
-          your guests.
-        </p>
-      </div>
-      <Link
-        href="/auth/sign-in"
-        className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
-      >
-        Get started
-      </Link>
-    </main>
+    <RegistryBackground className={inter.className}>
+      {/* Top navigation bar */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-6">
+        <Link
+          href="/"
+          className={`${playfairDisplay.className} text-xl font-semibold tracking-tight text-white`}
+        >
+          {renderPlayfairWithItalicAmpersand("Kitchen Tea & Registry")}
+        </Link>
+
+        <Link
+          href="/auth/sign-in"
+          className={`${inter.className} inline-flex h-9 items-center justify-center rounded-full border border-[#ff96aa]/30 bg-[#862638]/45 px-5 text-xs font-semibold text-white backdrop-blur-xs transition hover:border-[#ff96aa] hover:bg-[#862638]/75`}
+        >
+          Sign In
+        </Link>
+      </header>
+
+      <main>
+        <LandingHero />
+        <LandingFeatures />
+        <LandingSteps />
+      </main>
+
+      <footer className="mx-auto mt-8 w-full max-w-5xl border-t border-[#ff96aa]/15 px-4 py-8 text-center text-xs text-[#c2949d]">
+        Kitchen Tea Registry — Thoughtful wishlists made simple to share. | Developed by <Link href={'https://dswebdev.com.br/'}>DS Web Dev</Link>
+      </footer>
+    </RegistryBackground>
   );
 }
