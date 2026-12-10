@@ -36,7 +36,7 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
-
+.production.local.env
 # vercel
 .vercel
 
@@ -46,3 +46,4 @@ next-env.d.ts
 
 # scripts contain local utilities — keep out of VCS
 scripts/*
+.neon
