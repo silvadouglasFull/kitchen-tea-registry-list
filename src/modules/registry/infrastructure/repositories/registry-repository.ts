@@ -1,5 +1,5 @@
-import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { db, registries, users } from "@/shared/database";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
 import type { CreateRegistryInput } from "../../application/schemas/create-registry.schema";
 import type { UpdateRegistryInput } from "../../application/schemas/update-registry.schema";
 import type {
@@ -171,8 +171,15 @@ export const registryRepository = {
       organizerName: row.organizerName,
     };
   },
-};
-
+  async resolveTheRegistryIdFromSlug(slug: string): Promise<Pick<Registry, 'id'>> {
+    const [row] = await db
+      .select({ id: registries.id })
+      .from(registries)
+      .where(eq(registries.slug, slug))
+      .limit(1);
+    return row
+  }
+}
 // ── Mapper ───────────────────────────────────────────────────────────────────
 
 function mapToRegistry(row: {
