@@ -1,9 +1,8 @@
-import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "crypto";
 import {
   ALLOWED_MIME_TYPES,
-  buildOrganizerProfileKey,
-  buildRegistryItemKey,
   MAGIC_BYTES,
   MAX_FILE_SIZE_BYTES,
   type AllowedMimeType,
@@ -11,8 +10,8 @@ import {
   type RegistryItemUploadParams,
   type UploadResult,
 } from "../../storage.types";
+import { buildOrganizerProfileKey, buildRegistryItemKey } from "../../utils";
 import { r2Client } from "./r2-client";
-
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function getBucket(): string {
@@ -154,3 +153,13 @@ export const r2StorageProvider = {
   /** Deletes a stored object by its full public URL. */
   deleteByPublicUrl,
 };
+export async function getInternalImageUrl(objectKey: string) {
+  const bucket = getBucket();
+  const command = new GetObjectCommand({
+    Bucket: bucket,
+    Key: objectKey,
+  });
+
+  // O otimizador do Next.js só precisa dessa URL no momento em que for baixar e cachear a imagem
+  return await getSignedUrl(r2Client, command, { expiresIn: 300 });
+}

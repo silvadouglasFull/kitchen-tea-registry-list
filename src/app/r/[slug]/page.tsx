@@ -1,10 +1,8 @@
-import { notFound } from "next/navigation";
+import { registryService } from "@/modules/registry/application/services/registry-service";
 import Image from "next/image";
 import Link from "next/link";
-import { eq } from "drizzle-orm";
-import { registryService } from "@/modules/registry/application/services/registry-service";
-import { registryItemService } from "@/modules/registry-item/application/services/registry-item-service";
-import { db, registries } from "@/shared/database";
+import { notFound } from "next/navigation";
+import { findPublicRegistry, listPublicByRegistryId, publicRegistryIdFromSlug } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,18 +21,13 @@ export default async function PublicRegistryPage({ params }: PageProps) {
   const { slug } = await params;
 
   // Fetch the public registry view (title, description, createdAt, organizerName)
-  const registry = await registryService.getPublicBySlug(slug);
+  const registry = await findPublicRegistry(slug);
   if (!registry) notFound();
 
   // Resolve the registry id from slug to fetch items (no ownership check needed)
-  const [row] = await db
-    .select({ id: registries.id })
-    .from(registries)
-    .where(eq(registries.slug, slug))
-    .limit(1);
-
-  const items = row
-    ? await registryItemService.listPublicByRegistryId(row.id)
+  const publicRegistryId = await publicRegistryIdFromSlug(slug)
+  const items = publicRegistryId.id
+    ? await listPublicByRegistryId(publicRegistryId.id)
     : [];
 
   const createdAt = new Date(registry.createdAt).toLocaleDateString("en-AU", {

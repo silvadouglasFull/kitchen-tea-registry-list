@@ -1,10 +1,10 @@
-import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
 import { getAuthenticatedUser } from "@/lib/session";
 import { registryService } from "@/modules/registry/application/services/registry-service";
-import { registryItemService } from "@/modules/registry-item/application/services/registry-item-service";
-import { ItemList } from "./item-list";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getItemsByRegistryId } from "./action";
 import { AddItemForm } from "./add-item-form";
+import { ItemList } from "./item-list";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Registry — Kitchen Tea Registry" };
@@ -22,7 +22,7 @@ export default async function RegistryDetailPage({ params }: PageProps) {
   const registry = registries.find((r) => r.id === id);
   if (!registry) notFound();
 
-  const items = await registryItemService.listInternalByRegistryId(id, user.id);
+  const items = await getItemsByRegistryId(registry.id, user.id)
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-8">

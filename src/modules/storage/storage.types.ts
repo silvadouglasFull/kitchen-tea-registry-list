@@ -51,26 +51,3 @@ export interface OrganizerProfileUploadParams {
   fileExtension: string;
 }
 
-/**
- * Builds the S3 object key for a registry item photo.
- * Uses a UUID segment to prevent collisions on re-uploads.
- */
-export function buildRegistryItemKey(
-  registryId: string,
-  itemId: string,
-  uuid: string,
-  extension: string,
-): string {
-  return `registries/${registryId}/items/${itemId}/${uuid}.${extension}`;
-}
-
-/**
- * Builds the S3 object key for an organizer profile photo.
- */
-export function buildOrganizerProfileKey(
-  organizerId: string,
-  uuid: string,
-  extension: string,
-): string {
-  return `organizers/${organizerId}/profile/${uuid}.${extension}`;
-}
