@@ -1,105 +1,167 @@
-import { registryService } from "@/modules/registry/application/services/registry-service";
+import { Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findPublicRegistry, listPublicByRegistryId, publicRegistryIdFromSlug } from "./actions";
+import {
+  findPublicRegistry,
+  listPublicByRegistryId,
+  publicRegistryIdFromSlug,
+} from "./actions";
+import { PageProps } from './page-props.types';
+import { renderPlayfairWithItalicAmpersand } from "./render-playfair-with-italic-ampersand";
 
+import { inter, playfairDisplay } from './constants';
+import { getTheFirstLetterOfTheOrganizersName } from "./utils";
 export const dynamic = "force-dynamic";
-
-interface PageProps {
-  params: Promise<{ slug: string }>;
-}
-
-export async function generateMetadata({ params }: PageProps) {
-  const { slug } = await params;
-  const data = await registryService.getPublicBySlug(slug);
-  if (!data) return { title: "Registry not found" };
-  return { title: `${data.title} — Kitchen Tea Registry` };
-}
 
 export default async function PublicRegistryPage({ params }: PageProps) {
   const { slug } = await params;
-
-  // Fetch the public registry view (title, description, createdAt, organizerName)
   const registry = await findPublicRegistry(slug);
   if (!registry) notFound();
-
-  // Resolve the registry id from slug to fetch items (no ownership check needed)
-  const publicRegistryId = await publicRegistryIdFromSlug(slug)
+  const publicRegistryId = await publicRegistryIdFromSlug(slug);
   const items = publicRegistryId.id
     ? await listPublicByRegistryId(publicRegistryId.id)
     : [];
-
   const createdAt = new Date(registry.createdAt).toLocaleDateString("en-AU", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+  const organizerInitial = getTheFirstLetterOfTheOrganizersName(registry.organizerName)
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12">
-      {/* Registry header */}
-      <header className="mb-8 flex flex-col gap-2 text-center">
-        <p className="text-sm text-muted-foreground">
-          Created by{" "}
-          <span className="font-medium text-foreground">{registry.organizerName}</span>
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight">{registry.title}</h1>
-        {registry.description && (
-          <p className="mx-auto max-w-md text-muted-foreground">{registry.description}</p>
-        )}
-        <p className="text-xs text-muted-foreground">Registry created {createdAt}</p>
-      </header>
+    <div
+      className={`${inter.className} relative min-h-screen overflow-hidden bg-gradient-to-b from-[#6b1826] via-[#480613] to-[#39050f] text-white`}
+    >
+      {/* Decorative concentric rings */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -right-20 -top-20 h-64 w-64 rounded-full border border-[#ff96aa]/15"
+      >
+        <div className="m-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-full border border-[#ff96aa]/15" />
+      </div>
 
-      {/* Items */}
-      {items.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">
-          No gifts have been added to this registry yet.
-        </p>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {items.map((item, i) => (
-            <li
-              key={i}
-              className="flex flex-col rounded-xl border border-border bg-card shadow-sm overflow-hidden"
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -right-24 top-1/2 h-60 w-60 -translate-y-1/4 rounded-full border border-[#ff96aa]/15"
+      >
+        <div className="m-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-full border border-[#ff96aa]/15" />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -bottom-20 -left-20 h-56 w-56 rounded-full border border-[#ff96aa]/15"
+      >
+        <div className="m-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] rounded-full border border-[#ff96aa]/15" />
+      </div>
+
+      <main className="relative z-10 mx-auto w-full max-w-xl px-4 py-12">
+        {/* Registry header */}
+        <header className="mb-8 flex flex-col items-center gap-2 text-center">
+          <h1
+            className={`${playfairDisplay.className} text-3xl font-semibold tracking-tight text-white sm:text-4xl`}
+          >
+            {renderPlayfairWithItalicAmpersand(registry.title)}
+          </h1>
+          <p className={`${inter.className} text-xs tracking-wide text-[#f4b8c1]`}>
+            ~{createdAt}~
+          </p>
+        </header>
+
+        {/* Welcome / description card */}
+        <section className="mb-8 rounded-2xl border border-[#ff96aa]/20 bg-[#862638]/45 p-5 shadow-md backdrop-blur-xs">
+          {registry.description && (
+            <p
+              className={`${inter.className} text-sm italic leading-relaxed text-white/95`}
             >
-              {item.imageUrl && (
-                <div className="relative aspect-video w-full overflow-hidden bg-muted">
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.name}
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col gap-1 p-4">
-                <span className="font-medium leading-snug">{item.name}</span>
-                {item.notes && (
-                  <span className="text-sm text-muted-foreground">{item.notes}</span>
-                )}
-                {item.shopUrl && (
-                  <a
-                    href={item.shopUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-auto inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    View in store →
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+              &ldquo;{registry.description}&rdquo;
+            </p>
+          )}
+          <div className="mt-4 flex items-center gap-2.5">
+            <div className="flex items-center-space-x-1.5">
+              {organizerInitial.map((initial, i) => (
+                <span className={`${inter.className} ${i % 2 === 0 ?
+                  'mr-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#f4b8c1] text-[11px] font-bold text-[#39050f]'
+                  :
+                  ' flex h-6 w-6 items-center justify-center rounded-full border border-[#5f0919] bg-[#f4b8c1] text-[11px] font-bold text-[#39050f]'
+                  }`} key={i}>
+                  {initial}
+                </span>
+              ))}
+            </div>
+            <span className={`${inter.className} text-xs font-medium text-white/90`}>
+              {registry.organizerName}
+            </span>
+          </div>
+        </section>
 
-      <footer className="mt-12 text-center text-xs text-muted-foreground">
-        <Link href="/" className="hover:underline">
-          Kitchen Tea Registry
-        </Link>
-      </footer>
-    </main>
+        {/* Items list */}
+        {items.length === 0 ? (
+          <p
+            className={`${inter.className} rounded-2xl border border-[#ff96aa]/20 bg-[#5f0919]/40 p-6 text-center text-sm text-[#c2949d]`}
+          >
+            No gifts have been added to this registry yet.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {items.map((item, i) => (
+              <li
+                key={i}
+                className="flex items-center gap-4 rounded-2xl border border-[#ff96aa]/25 bg-[#5f0919]/35 p-4 shadow-sm backdrop-blur-xs"
+              >
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#ff96aa]/20 bg-[#750b20]/60">
+                  {item.imageUrl ? (
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.name}
+                      fill
+                      className="object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <Utensils className="h-6 w-6 text-white/90" aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                  <h2
+                    className={`${playfairDisplay.className} text-base font-medium leading-snug text-white sm:text-lg`}
+                  >
+                    {renderPlayfairWithItalicAmpersand(item.name)}
+                  </h2>
+
+                  {item.notes && (
+                    <p
+                      className={`${inter.className} text-xs leading-relaxed text-[#f4b8c1]/90`}
+                    >
+                      {item.notes}
+                    </p>
+                  )}
+
+                  {item.shopUrl && (
+                    <a
+                      href={item.shopUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${inter.className} mt-1 inline-flex items-center justify-center rounded-full bg-[#ff96aa] px-4 py-1.5 text-xs font-semibold text-[#39050f] transition hover:bg-[#f4b8c1]`}
+                    >
+                      View in Store
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <footer
+          className={`${inter.className} mt-12 text-center text-xs text-[#c2949d]`}
+        >
+          <Link href="/" className="hover:text-white hover:underline">
+            Kitchen Tea Registry
+          </Link>
+        </footer>
+      </main>
+    </div>
   );
 }
