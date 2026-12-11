@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { updateRegistryItemSchema, type UpdateRegistryItemInput } from "@/modules/registry-item/application/schemas/update-registry-item.schema";
-import { updateRegistryItemAction } from "@/modules/registry-item/application/actions/update-registry-item-action";
-import { deleteRegistryItemPhotoAction } from "@/modules/registry-item/application/actions/delete-registry-item-photo-action";
-import type { RegistryItemInternal } from "@/modules/registry-item/domain/schemas/registry-item.schema";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { deleteRegistryItemPhotoAction } from "@/modules/registry-item/application/actions/delete-registry-item-photo-action";
+import { updateRegistryItemAction } from "@/modules/registry-item/application/actions/update-registry-item-action";
+import { updateRegistryItemSchema, type UpdateRegistryItemInput } from "@/modules/registry-item/application/schemas/update-registry-item.schema";
+import type { RegistryItemInternal } from "@/modules/registry-item/domain/schemas/registry-item.schema";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 
 interface ItemEditFormProps {
   item: RegistryItemInternal;

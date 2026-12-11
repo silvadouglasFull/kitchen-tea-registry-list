@@ -1,14 +1,14 @@
 "use client";
 
+import { deleteRegistryItemAction } from "@/modules/registry-item/application/actions/delete-registry-item-action";
+import type { RegistryItemInternal } from "@/modules/registry-item/domain/schemas/registry-item.schema";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { RegistryItemInternal } from "@/modules/registry-item/domain/schemas/registry-item.schema";
-import { deleteRegistryItemAction } from "@/modules/registry-item/application/actions/delete-registry-item-action";
 import { ItemEditForm } from "./item-edit-form";
 
 interface ItemListProps {
-  items: RegistryItemInternal[];
+  items: RegistryItemInternal[]
 }
 
 export function ItemList({ items }: ItemListProps) {
@@ -36,13 +36,16 @@ function ItemRow({ item }: { item: RegistryItemInternal }) {
   async function handleDelete() {
     if (!confirm(`Remove "${item.name}" from the registry?`)) return;
     setDeleting(true);
-    const result = await deleteRegistryItemAction(item.id);
-    if (result.success) {
-      router.refresh();
-    } else {
-      alert(result.error ?? "Failed to remove item.");
-      setDeleting(false);
+    if ('id' in item) {
+      const result = await deleteRegistryItemAction(item.id);
+      if (result.success) {
+        router.refresh();
+      } else {
+        alert(result.error ?? "Failed to remove item.");
+        setDeleting(false);
+      }
     }
+    alert('You cannot remove this item; please contact support.')
   }
 
   if (editing) {

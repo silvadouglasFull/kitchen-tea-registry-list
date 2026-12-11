@@ -1,4 +1,5 @@
 import { getAuthenticatedUser } from "@/lib/session";
+import { RegistryItemInternal } from "@/modules/registry-item/domain/schemas/registry-item.schema";
 import { registryService } from "@/modules/registry/application/services/registry-service";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -22,7 +23,7 @@ export default async function RegistryDetailPage({ params }: PageProps) {
   const registry = registries.find((r) => r.id === id);
   if (!registry) notFound();
 
-  const items = await getItemsByRegistryId(registry.id, user.id)
+  const items = await getItemsByRegistryId(registry.id, user.id) as RegistryItemInternal[]
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-8">
