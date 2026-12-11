@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prod": "dotenv -e .env.r2 -- next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -37,6 +38,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^5.1.2",
+    "dotenv-cli": "^11.1.0",
     "drizzle-kit": "^1.0.0-rc.6",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
